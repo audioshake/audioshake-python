@@ -159,6 +159,15 @@ class TestBuildTargets:
         targets = build_targets(["vocals", custom])
         assert targets == [Target("vocals"), custom]
 
+    def test_a_variant_reaches_every_named_model_but_no_ready_target(self, models_json):
+        # The API does not say which models have variants, so a variant is not
+        # filtered by the catalog; a Target keeps whatever its author set.
+        ready = Target("transcription", formats=("json",))
+        targets = build_targets(
+            ["diarization", "vocals", ready], catalog=_catalog(models_json), variant="preview_a"
+        )
+        assert [t.variant for t in targets] == ["preview_a", "preview_a", None]
+
     @pytest.mark.parametrize(
         "models",
         [
@@ -361,6 +370,20 @@ class TestRunSync:
         assert sent["targets"] == [
             {"model": "multi_voice", "formats": ["mp3"], "residual": True, "numSpeakers": 4},
             {"model": "transcription", "formats": ["json"], "residual": True, "language": "de"},
+        ]
+
+    def test_a_variant_is_sent_on_the_target(self, client, api, storage, task_json, models_json):
+        create = _wire(api, storage, task_json, models_json)
+        client.run(
+            "https://cdn.test/a.wav",
+            "diarization",
+            format="json",
+            variant="preview_a",
+            download=False,
+        )
+        sent = json.loads(create.calls.last.request.content)
+        assert sent["targets"] == [
+            {"model": "diarization", "formats": ["json"], "variant": "preview_a"}
         ]
 
     def test_catalog_failure_falls_back_to_defaults(

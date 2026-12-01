@@ -111,6 +111,8 @@ class TestRun:
             "en",
             "--num-speakers",
             "2",
+            "--variant",
+            "preview_a",
             "-c",
             "3",
             "--timeout",
@@ -128,6 +130,7 @@ class TestRun:
         assert models == ["effects", "dialogue", "music_fx", "drums"]
         assert kwargs["format"] == "mp3" and kwargs["residual"] is True
         assert kwargs["language"] == "en" and kwargs["num_speakers"] == 2
+        assert kwargs["variant"] == "preview_a"
         assert kwargs["timeout"] == 60.0
         assert kwargs["output_dir"] == tmp_path / "out" / "song"
         assert "--num-speakers only applies" in result.stderr
@@ -369,6 +372,22 @@ class TestReadCommands:
         raw_json = json.loads(invoke("--json", "tasks", "get", "task_1").stdout)
         assert raw_json.get("assetId") == asset_id
         assert assets.call_count == lookups
+
+    def test_tasks_get_shows_the_variant_a_model_ran_as(self, api):
+        api.get("/tasks/task_1").respond(
+            200,
+            json={
+                "id": "task_1",
+                "targets": [
+                    {"model": "diarization", "status": "completed", "variant": "preview_a"},
+                    {"model": "vocals", "status": "completed"},
+                ],
+            },
+        )
+        result = invoke("tasks", "get", "task_1")
+        assert result.exit_code == 0, result.stderr
+        assert "diarization (preview_a)" in result.stdout
+        assert "vocals (" not in result.stdout
 
     def test_tasks_download_falls_back_to_task_id_without_asset(self, api, tmp_path):
         raw = _task().raw

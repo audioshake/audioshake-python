@@ -7,7 +7,14 @@ public surface may still change between minor releases.
 
 ## [Unreleased]
 
-Nothing yet.
+### Library
+- `Target(variant=...)` and `run(variant=...)` select a named variant of a
+  model, for accounts the API has enabled one for; sent as `variant` on the
+  target. `TargetResult.variant` reports the one that ran.
+
+### CLI
+- `audioshake run --variant NAME` passes a model variant; `tasks get` and
+  `tasks list` show it as `model (variant)`.
 
 ## [0.1.0] - 2026-10-27
 

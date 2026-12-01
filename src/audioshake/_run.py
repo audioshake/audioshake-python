@@ -99,6 +99,7 @@ def build_targets(
     residual: bool = False,
     language: str | None = None,
     num_speakers: int | None = None,
+    variant: str | None = None,
 ) -> list[Target]:
     """Turn model names into fully specified targets.
 
@@ -123,6 +124,10 @@ def build_targets(
         residual: Also return everything the models did not capture.
         language: Applied to models that accept one.
         num_speakers: Applied to models that accept one (``multi_voice``).
+        variant: Applied to every model named here, as ``residual`` is; the
+            API does not say which models have variants, so it is passed
+            through for the API to judge. Use :class:`Target` to vary it per
+            model.
     """
     catalog = _catalog_by_id(catalog)
     if isinstance(models, str | Target):
@@ -154,6 +159,7 @@ def build_targets(
                 residual=residual,
                 language=language if _accepts_language(name, model) else None,
                 num_speakers=num_speakers if name in SPEAKER_COUNT_MODELS else None,
+                variant=variant,
             )
         )
     if catalog is not None:

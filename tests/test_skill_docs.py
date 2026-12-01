@@ -90,6 +90,7 @@ _VALUE_OPTIONS = {
     "--format",
     "-c",
     "--language",
+    "--variant",
 }
 
 

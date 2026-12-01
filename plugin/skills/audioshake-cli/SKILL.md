@@ -60,6 +60,7 @@ audioshake run https://example.com/talk.mp3 -m transcription --language en
 audioshake run song.wav -m alignment --language en -f srt   # subtitles
 audioshake run song.wav -m vocals,alignment -f srt,mp3      # per-model formats
 audioshake run panel.wav -m multi_voice --num-speakers 3
+audioshake run meeting.wav -m diarization --variant preview_a   # a model variant the account is enabled for
 audioshake run asset:ID -m drums,bass     # reuse an earlier upload (asset_id from --json); no re-upload
 ```
 
@@ -70,6 +71,7 @@ audioshake run asset:ID -m drums,bass     # reuse an earlier upload (asset_id fr
 | `--residual` | Also return everything the models did not capture |
 | `--language CODE` | For transcription/alignment; validated against the model |
 | `--num-speakers N` | For `multi_voice` |
+| `--variant NAME` | A named model variant (for example `preview_a`) that AudioShake has enabled for the account. Applies to every model in the run, so give it its own run; a variant the model lacks or the account may not use is a 400 from the API before anything is billed |
 | `-c N` | Concurrent sources (default 10) |
 | `--no-download` | Leave outputs in the API's storage |
 | `--timeout SECONDS` | Per-task wait (default 3600); raise it for very long inputs |
@@ -180,7 +182,12 @@ itself and logs to the `audioshake` logger.
   request bodies. Never paste `-vv` output anywhere shared: it includes
   presigned download URLs.
 - Global flags (`--json`, `--plain`, `--api-key`, `-v`) go before the subcommand.
-- `-m vocals,vocals` is rejected: a model runs once per source.
+- `-m vocals,vocals` is rejected: a model runs once per source, so comparing
+  two variants of one model means two runs (`--variant preview_a`, then
+  `--variant preview_b`), ideally on the same `asset:ID`.
+- Only use `--variant` when the user names one; variants are not listed by
+  `audioshake models`, and the API's 400 names the model when the account is
+  not enabled for it.
 - Model ids use underscores, not hyphens, their word order matters, and they
   are plural (`vocals`, `drums`, `keys`). `-m multi-voice` exits 2 before the
   upload with `Did you mean 'multi_voice'?`, and `-m lead-vocal` with

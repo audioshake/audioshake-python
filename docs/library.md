@@ -28,7 +28,7 @@ Both clients are context managers. Call `close()` (or `await close()`) otherwise
 
 ```python
 client.run(source, models, *, output_dir=None, format=None, residual=False,
-           language=None, num_speakers=None, download=True,
+           language=None, num_speakers=None, variant=None, download=True,
            poll_interval=10.0, timeout=3600.0, on_progress=None) -> RunResult
 ```
 
@@ -43,11 +43,15 @@ comma list or a sequence, and each model produces those it offers — `"srt,mp3"
 gives `alignment` its SRT and the stems their MP3, `("json", "srt")` gives
 `alignment` both files from one billed target — while a model offering none of
 them keeps its default. A format no selected model offers, or an unsupported
-`language`, raises `ValidationError` before upload. `Target` still gives full
-per-model control:
+`language`, raises `ValidationError` before upload. `variant` names a model
+variant the API has enabled for the account (`"preview_a"`, say) and, like
+`residual`, applies to every model named by id; the API decides which variants
+exist and who may use them, and rejects the task before it is billed otherwise.
+`Target` still gives full per-model control:
 
 ```python
 client.run("song.wav", ["vocals", Target("alignment", formats=("srt",), language="en")])
+client.run("meeting.wav", [Target("diarization", formats=("json",), variant="preview_a")])
 ```
 
 Files are written to `output_dir` (default: current directory) as
@@ -139,11 +143,11 @@ All are frozen dataclasses, and their sequences are tuples. Response types keep
 the full API object in `.raw`.
 
 ```python
-Target(model, formats=("wav",), residual=False, language=None, num_speakers=None)
+Target(model, formats=("wav",), residual=False, language=None, num_speakers=None, variant=None)
 Output(name, format, link)
 TargetResult(
-    model, status, cost, duration, error, outputs
-)  # status: pending|processing|completed|failed
+    model, status, cost, duration, error, outputs, variant
+)  # status: pending|processing|completed|failed; variant: as the API reports it
 Task(id, targets, raw)  # .done .failed .succeeded .cost .outputs .created_at
 Asset(id, name, format, link)
 Model(
@@ -212,7 +216,7 @@ Errors raise `AuthError` (an `AudioShakeError`).
 ```python
 audioshake.expand_models(["vocals, drums", "bass"])  # ['vocals', 'drums', 'bass']
 audioshake.build_targets(models, *, catalog=None, format=None, residual=False,
-                         language=None, num_speakers=None) -> list[Target]
+                         language=None, num_speakers=None, variant=None) -> list[Target]
 # catalog: the list from models.list(), or a {model_id: Model} mapping
 audioshake.SPEAKER_COUNT_MODELS
 ```
