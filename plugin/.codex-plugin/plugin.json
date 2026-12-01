@@ -1,6 +1,6 @@
 {
   "name": "audioshake-cli",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "description": "Run AudioShake models from Codex with the audioshake CLI and Python library: stem separation, dialogue isolation, speech clean-up, lyric transcription and alignment.",
   "author": { "name": "AudioShake", "url": "https://www.audioshake.ai" },
   "homepage": "https://github.com/audioshake/audioshake-python",

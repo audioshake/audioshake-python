@@ -25,8 +25,12 @@ class TestTarget:
                 Target("transcription", language="en"),
                 {"model": "transcription", "formats": ["wav"], "language": "en"},
             ),
+            (
+                Target("diarization", formats=("json",), variant="preview_a"),
+                {"model": "diarization", "formats": ["json"], "variant": "preview_a"},
+            ),
         ],
-        ids=["minimal", "options in camelCase", "language only when set"],
+        ids=["minimal", "options in camelCase", "language only when set", "variant"],
     )
     def test_to_api_sends_only_what_is_set_in_camel_case(self, target, expected):
         assert target.to_api() == expected
@@ -57,6 +61,18 @@ class TestModel:
 
 
 class TestTask:
+    def test_a_target_reports_the_variant_that_ran(self):
+        task = Task.from_api(
+            {
+                "id": "t",
+                "targets": [
+                    {"model": "diarization", "status": "completed", "variant": "preview_a"},
+                    {"model": "vocals", "status": "completed"},
+                ],
+            }
+        )
+        assert [t.variant for t in task.targets] == ["preview_a", None]
+
     def test_parses_completed_task(self):
         task = Task.from_api(load_fixture("task_completed.json"))
         assert task.id == "task_0123456789abcdef"

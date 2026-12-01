@@ -130,6 +130,7 @@ class AsyncAudioShake:
         residual: bool = False,
         language: str | None = None,
         num_speakers: int | None = None,
+        variant: str | None = None,
         download: bool = True,
         poll_interval: float = 10.0,
         timeout: float = 3600.0,
@@ -151,6 +152,7 @@ class AsyncAudioShake:
             residual=residual,
             language=language,
             num_speakers=num_speakers,
+            variant=variant,
         )
 
         asset: Asset | None = None

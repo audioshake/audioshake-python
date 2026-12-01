@@ -122,6 +122,9 @@ class Target:
         residual: Also return everything the model did not capture.
         language: Language code for models that accept one (transcription, alignment).
         num_speakers: Speaker count for models that accept one (multi_voice).
+        variant: A named variant of the model, for accounts the API has enabled
+            it for. Passed through as given; the API rejects a variant the
+            model does not have or the account may not use.
     """
 
     model: str
@@ -129,6 +132,7 @@ class Target:
     residual: bool = False
     language: str | None = None
     num_speakers: int | None = None
+    variant: str | None = None
 
     def to_api(self) -> dict[str, Any]:
         """Serialize to the API's target shape (camelCase keys)."""
@@ -139,6 +143,8 @@ class Target:
             target["language"] = self.language
         if self.num_speakers is not None:
             target["numSpeakers"] = self.num_speakers
+        if self.variant:
+            target["variant"] = self.variant
         return target
 
 
@@ -170,6 +176,7 @@ class TargetResult:
     duration: float | None = None
     error: str | None = None
     outputs: tuple[Output, ...] = ()
+    variant: str | None = None
 
     @property
     def done(self) -> bool:
@@ -192,6 +199,7 @@ class TargetResult:
             duration=_as_float(data.get("duration")),
             error=_error_text(data.get("error")) or _error_text(data.get("message")),
             outputs=outputs,
+            variant=_as_optional_str(data.get("variant")),
         )
 
 

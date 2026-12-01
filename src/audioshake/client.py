@@ -146,6 +146,7 @@ class AudioShake:
         residual: bool = False,
         language: str | None = None,
         num_speakers: int | None = None,
+        variant: str | None = None,
         download: bool = True,
         poll_interval: float = 10.0,
         timeout: float = 3600.0,
@@ -172,6 +173,9 @@ class AudioShake:
             residual: Also return everything the models did not capture.
             language: For models that accept one (transcription, alignment).
             num_speakers: For models that accept one (multi_voice).
+            variant: A named variant of a model, applied to every model named
+                by id. The API decides which variants exist and who may use
+                them; pass :class:`Target` objects to vary it per model.
             download: Set False to leave results in the API's storage.
             poll_interval: Seconds between status checks.
             timeout: Give up waiting after this many seconds.
@@ -197,6 +201,7 @@ class AudioShake:
             residual=residual,
             language=language,
             num_speakers=num_speakers,
+            variant=variant,
         )
 
         asset: Asset | None = None

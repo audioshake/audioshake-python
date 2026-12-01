@@ -94,6 +94,7 @@ class RunOptions:
     residual: bool = False
     language: str | None = None
     num_speakers: int | None = None
+    variant: str | None = None
     download: bool = True
     max_concurrent: int = 10
     timeout: float = 3600.0
@@ -366,6 +367,7 @@ class BatchRunner:
                 residual=self.options.residual,
                 language=self.options.language,
                 num_speakers=self.options.num_speakers,
+                variant=self.options.variant,
                 download=self.options.download,
                 timeout=self.options.timeout,
                 on_progress=lambda event: self._on_event(node, event, tally),
@@ -837,6 +839,8 @@ def _subtitle(options: RunOptions, targets: Sequence[Target], source_count: int)
         parts.append(f"lang {options.language}")
     if options.num_speakers is not None:
         parts.append(f"{options.num_speakers} speakers")
+    if options.variant:
+        parts.append(f"variant {options.variant}")
     if options.residual:
         parts.append("residual")
     if source_count > 1:
@@ -898,6 +902,11 @@ def _count(n: int, noun: str) -> str:
     help=f"Speaker count, for {', '.join(SPEAKER_COUNT_MODELS)}",
 )
 @click.option(
+    "--variant",
+    metavar="NAME",
+    help="Model variant, for accounts the API has enabled one for; applies to every model",
+)
+@click.option(
     "-c",
     "--concurrency",
     type=click.IntRange(min=1),
@@ -931,6 +940,7 @@ def run(
     residual: bool,
     language: str | None,
     num_speakers: int | None,
+    variant: str | None,
     concurrency: int,
     recursive: bool,
     no_download: bool,
@@ -946,6 +956,7 @@ def run(
       audioshake run song.wav -m alignment --language en -f srt
       audioshake run song.wav -m vocals,alignment -f srt,mp3
       audioshake run panel.wav -m multi_voice --num-speakers 3
+      audioshake run meeting.wav -m diarization --variant preview_a
     """
     model_list = expand_models(model_values)
     if num_speakers is not None and not any(m in SPEAKER_COUNT_MODELS for m in model_list):
@@ -964,6 +975,7 @@ def run(
         residual=residual,
         language=language,
         num_speakers=num_speakers,
+        variant=variant,
         download=not no_download,
         max_concurrent=concurrency,
         timeout=timeout,
@@ -982,6 +994,7 @@ def run(
             residual=residual,
             language=language,
             num_speakers=num_speakers,
+            variant=variant,
         )
         _log_format_fallbacks(targets, output_format, catalog)
         tracker = ProgressTracker(

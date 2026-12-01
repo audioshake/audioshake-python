@@ -113,6 +113,7 @@ audioshake run song.wav -m vocals,drums -o stems/
 audioshake run ./album -m effects,dialogue,music_fx -f mp3 --residual
 audioshake run https://example.com/talk.mp3 -m transcription --language en
 audioshake run panel.wav -m multi_voice --num-speakers 3
+audioshake run meeting.wav -m diarization --variant preview_a   # a model variant your account is enabled for
 
 audioshake models                 # what your account can run, with cost and formats
 audioshake tasks list             # recent tasks

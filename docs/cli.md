@@ -60,6 +60,7 @@ that has expired, is a usage error (exit 2) before anything runs.
 | `--residual` | off | Also return everything each model did not capture |
 | `--language CODE` | | For models that accept one (transcription, alignment); validated per model |
 | `--num-speakers N` | | For `multi_voice` |
+| `--variant NAME` | | A named variant of a model, for accounts the API has enabled one for (`preview_a`...). Applies to every model in the run; a variant the model does not have, or the account may not use, is rejected by the API before the task is created |
 | `-c, --concurrency N` | 10 | Sources processed at once. Each source also fetches its outputs in parallel |
 | `-r, --recursive` | off | Descend into sub-directories |
 | `--no-download` | off | Leave outputs in the API's storage |
@@ -98,7 +99,7 @@ still map to one file name, the later one gets `-2` rather than replacing it.
 ### Progress
 
 In a terminal the run paints a live view. The header says what is running
-(models, output formats, language, speakers, residual), how many files run at a
+(models, output formats, language, speakers, variant, residual), how many files run at a
 time when there are several, and where the outputs go. Below it is
 one row per source, with the stage it is at (uploading with a percentage, the
 task id once it exists, queued, processing, downloading) and how long it has
@@ -216,7 +217,7 @@ Created column. `get` shows the task's status and cost, the asset it was made
 from as `asset <id>  (<original filename>)` (the id alone when the asset can no
 longer be read, nothing for a task made from a URL), then one row per model.
 That asset id is what `run asset:ID` takes to run more models on the same
-upload. `download` writes `DIR/<original filename stem>/<output>.<format>` for every
+upload. A model that ran as a variant is shown as `model (variant)`. `download` writes `DIR/<original filename stem>/<output>.<format>` for every
 completed model of a finished task, the same layout `run` produces; the task id
 is the folder name only if the original asset cannot be looked up. `--json` prints raw task objects (`list`, `get`) or the
 written paths (`download`).

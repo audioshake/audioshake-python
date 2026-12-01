@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 from rich.markup import escape
 
-from audioshake import AudioShake, AudioShakeError, Task
+from audioshake import AudioShake, AudioShakeError, TargetResult, Task
 from audioshake._run import source_stem
 
 from . import _messages
@@ -55,7 +55,7 @@ def list_tasks(settings: Settings, limit: int, since: str | None) -> None:
             (
                 task.id,
                 _created_str(task),
-                ", ".join(t.model for t in task.targets),
+                ", ".join(_model_label(t) for t in task.targets),
                 _status(task),
                 credits_or_none(task.cost),
             )
@@ -91,7 +91,7 @@ def get_task(settings: Settings, task_id: str) -> None:
         ["Model", "Status", "Cost", "Outputs", "Error"],
         [
             (
-                t.model,
+                _model_label(t),
                 t.status,
                 credits_or_none(t.cost),
                 ", ".join(f"{o.name}.{o.format}" for o in t.outputs),
@@ -176,6 +176,11 @@ def _source_folder(client: AudioShake, task: Task) -> str:
     """
     _, name = _asset_of(client, task)
     return source_stem(name) if name else task.id
+
+
+def _model_label(target: TargetResult) -> str:
+    """The model id, with the variant that ran when the API reports one."""
+    return f"{target.model} ({target.variant})" if target.variant else target.model
 
 
 def _created_str(task: Task) -> str:
